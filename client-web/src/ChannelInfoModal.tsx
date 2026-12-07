@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { api } from './api';
 import type { Channel } from './api';
+import { getImageUrl } from './utils';
 
-export default function ChannelInfoModal({ channel, currentUserId, onClose, onUpdate }: { channel: Channel; currentUserId: number; onClose: () => void; onUpdate: () => void }) {
+export default function ChannelInfoModal({ channel, currentUserId, onClose }: { channel: Channel; currentUserId: number; onClose: () => void; onUpdate: () => void }) {
   const [members, setMembers] = useState<any[]>([]);
   const [bans, setBans] = useState<any[]>([]);
   const [tab, setTab] = useState<'members' | 'bans'>('members');
-  const [uploading, setUploading] = useState(false);
+ // const [uploading, setUploading] = useState(false);
 
   const isAdmin = channel.role === 'owner' || channel.role === 'admin';
   const isSystem = channel.is_system;
@@ -22,7 +23,7 @@ export default function ChannelInfoModal({ channel, currentUserId, onClose, onUp
     loadData();
   }, [channel.id]);
 
-  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+  /* async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
@@ -33,7 +34,7 @@ export default function ChannelInfoModal({ channel, currentUserId, onClose, onUp
     } catch (err) { alert('Ошибка загрузки'); }
     setUploading(false);
   }
-
+*/
   async function handleKick(userId: number, username: string) {
     if (!confirm(`Вы уверены, что хотите заблокировать ${username}?`)) return;
     try {
@@ -57,7 +58,7 @@ export default function ChannelInfoModal({ channel, currentUserId, onClose, onUp
         <div className="profile-header">
           <div className="avatar-container" style={{ width: '100px', height: '100px' }}>
             {channel.avatar_url ? (
-              <img src={`/api${channel.avatar_url}`} alt="avatar" className="profile-avatar" />
+              <img src={getImageUrl(channel.avatar_url)} alt="avatar" className="profile-avatar" />
             ) : (
               <div className="profile-avatar placeholder" style={{ background: isSystem ? '#3b82f6' : '#4a3051' }}>
                 {isSystem ? (
@@ -91,7 +92,7 @@ export default function ChannelInfoModal({ channel, currentUserId, onClose, onUp
                 <li key={m.id} className="member-item">
                   <div className="member-avatar-wrapper">
                     {m.avatar_url ? (
-                      <img src={`/api${m.avatar_url}`} className="member-avatar" alt="" />
+                      <img src={getImageUrl(m.avatar_url)} className="member-avatar" alt="" />
                     ) : (
                       <div className="member-avatar placeholder">{m.username[0].toUpperCase()}</div>
                     )}
@@ -119,7 +120,7 @@ export default function ChannelInfoModal({ channel, currentUserId, onClose, onUp
                 {bans.map((b) => (
                   <li key={b.id} className="member-item">
                     {b.avatar_url ? (
-                      <img src={`/api${b.avatar_url}`} className="member-avatar" alt="" />
+                      <img src={getImageUrl(b.avatar_url)} className="member-avatar" alt="" />
                     ) : (
                       <div className="member-avatar placeholder">{b.username[0].toUpperCase()}</div>
                     )}

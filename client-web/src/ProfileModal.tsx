@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { api } from './api';
 import type { User } from './App';
+import { getImageUrl } from './utils';
 
 export default function ProfileModal({ user, isMe, onClose, onUpdate }: { user: User; isMe: boolean; onClose: () => void; onUpdate: (u: User) => void }) {
   const [profile, setProfile] = useState<any>(user);
@@ -60,7 +61,7 @@ export default function ProfileModal({ user, isMe, onClose, onUpdate }: { user: 
         <div className="profile-header">
           <div className="avatar-container">
             {profile.avatar_url ? (
-              <img src={`/api${profile.avatar_url}`} alt="avatar" className="profile-avatar" />
+              <img src={getImageUrl(profile.avatar_url)} alt="avatar" className="profile-avatar" />
             ) : (
               <div className="profile-avatar placeholder">{profile.username[0].toUpperCase()}</div>
             )}

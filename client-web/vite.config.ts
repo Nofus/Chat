@@ -8,7 +8,6 @@ export default defineConfig({
     host: true,
     allowedHosts: ['.trycloudflare.com', '.loca.lt', '.ngrok-free.app', '.pinggy.io'],
     proxy: {
-      // Единое правило для API (включая картинки)
       '/api': {
         target: 'http://localhost:3000',
         changeOrigin: true,

@@ -7,6 +7,7 @@ import type { Socket } from 'socket.io-client';
 import ProfileModal from './ProfileModal';
 import ChannelInfoModal from './ChannelInfoModal';
 import type { User } from './App';
+import { getImageUrl } from './utils';
 
 function formatDate(dateStr: string) {
   const date = new Date(dateStr);
@@ -264,11 +265,11 @@ export default function Chat({ session, onLogout }: { session: Session; onLogout
 
   return (
     <div className="layout">
-      <aside className="sidebar">
+      <aside className={`sidebar ${activeId ? 'hidden-mobile' : ''}`}>
         <div className="user">
           <div className="my-profile-link" onClick={() => setProfileUser(session.user)}>
             {session.user.avatar_url ? (
-              <img src={`/api${session.user.avatar_url}`} alt="me" className="my-avatar" />
+              <img src={getImageUrl(session.user.avatar_url)} alt="me" className="my-avatar" />
             ) : (
               <div className="my-avatar placeholder">{session.user.username[0].toUpperCase()}</div>
             )}
@@ -323,7 +324,7 @@ export default function Chat({ session, onLogout }: { session: Session; onLogout
           {channels.map((c) => {
             const isDirect = c.is_direct;
             const label = c.is_system && c.name === 'general' ? 'Публичный' : (c.display_name || c.name);
-            const hasAvatar = c.avatar_url || (c.is_system && c.name === 'general');
+            // const hasAvatar = c.avatar_url || (c.is_system && c.name === 'general');
 
             return (
               <li key={c.id} className={`channel-item ${c.id === activeId ? 'active' : ''}`} onClick={() => setActiveId(c.id)}>
@@ -340,9 +341,9 @@ export default function Chat({ session, onLogout }: { session: Session; onLogout
                       }}
                     >
                       {isDirect ? (
-                        c.target_avatar_url ? <img src={`/api${c.target_avatar_url}`} alt="" /> : <div className="placeholder">{label.charAt(0).toUpperCase()}</div>
+                        c.target_avatar_url ? <img src={getImageUrl(c.target_avatar_url)} alt="" /> : <div className="placeholder">{label.charAt(0).toUpperCase()}</div>
                       ) : c.avatar_url ? (
-                        <img src={`/api${c.avatar_url}`} alt="" />
+                        <img src={getImageUrl(c.avatar_url)} alt="" />
                       ) : c.is_system ? (
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <circle cx="12" cy="12" r="10"></circle>
@@ -368,14 +369,17 @@ export default function Chat({ session, onLogout }: { session: Session; onLogout
         </ul>
       </aside>
 
-      <main className="chat">
+      <main className={`chat ${!activeId ? 'hidden-mobile' : ''}`}>
         {activeId && activeChannel ? (
           <>
             <header className="chat-header">
+              <button className="mobile-back-btn" onClick={() => setActiveId(null)}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
               {isDirectActive ? (
                 <div className="header-avatar-wrapper">
                   {activeChannel.target_avatar_url ? (
-                    <img src={`/api${activeChannel.target_avatar_url}`} alt="avatar" className="header-avatar" />
+                    <img src={getImageUrl(activeChannel.target_avatar_url)} alt="avatar" className="header-avatar" />
                   ) : (
                     <div className="header-avatar placeholder">{activeChannelName?.[0].toUpperCase()}</div>
                   )}
@@ -383,7 +387,7 @@ export default function Chat({ session, onLogout }: { session: Session; onLogout
               ) : (
                 <div className="header-avatar-wrapper">
                   {activeChannel.avatar_url ? (
-                    <img src={`/api${activeChannel.avatar_url}`} alt="channel" className="header-avatar" />
+                    <img src={getImageUrl(activeChannel.avatar_url)} alt="channel" className="header-avatar" />
                   ) : (
                     <div className="header-avatar placeholder" style={{ background: activeChannel.is_system ? '#3b82f6' : '#4a3051' }}>
                       {activeChannel.is_system ? (
@@ -469,7 +473,7 @@ export default function Chat({ session, onLogout }: { session: Session; onLogout
                     <div className={`msg-wrapper ${isOwn ? 'own' : 'other'} ${isGrouped ? 'grouped' : ''}`}>
                       {!isOwn && !isGrouped && (
                         <div className="msg-avatar-wrapper">
-                          {m.avatar_url ? <img src={`/api${m.avatar_url}`} alt="" className="msg-avatar" /> : <div className="msg-avatar placeholder">{m.username[0].toUpperCase()}</div>}
+                          {m.avatar_url ? <img src={getImageUrl(m.avatar_url)} alt="" className="msg-avatar" /> : <div className="msg-avatar placeholder">{m.username[0].toUpperCase()}</div>}
                         </div>
                       )}
                       {!isOwn && isGrouped && <div className="msg-avatar-spacer"></div>}
@@ -479,10 +483,10 @@ export default function Chat({ session, onLogout }: { session: Session; onLogout
                         <div className={`msg-bubble ${isLastInGroup ? 'last' : ''} ${m.image_url ? 'has-image' : ''}`}>
                           {m.image_url && (
                             <img 
-                              src={`/api${m.image_url}`} 
+                              src={getImageUrl(m.image_url)} 
                               alt="attachment" 
                               className="msg-image" 
-                              onClick={() => window.open(`/api${m.image_url}`, '_blank')}
+                              onClick={() => window.open(getImageUrl(m.image_url), '_blank')}
                             />
                           )}
                           {m.text && <span className="msg-text">{m.text}</span>}
